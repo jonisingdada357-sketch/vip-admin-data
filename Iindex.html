@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZIHAD SIR/ZX TRADER</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+  width:100%;
+  height:100%;
+  background:#000;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+iframe{width:100vw;height:100vh;border:none}
+
+/* LOGIN */
+.login{
+  position:fixed;inset:0;
+  background:radial-gradient(circle at top,#0b0b0b,#000);
+  display:flex;align-items:center;justify-content:center;
+  z-index:999999;
+}
+.login-box{
+  width:270px;padding:28px 22px;border-radius:20px;
+  background:linear-gradient(180deg,#1a1a1a,#0a0a0a);
+  text-align:center;
+  animation:loginGlow 3s infinite;
+}
+@keyframes loginGlow{
+  0%,100%{box-shadow:0 0 25px #ff3b3b}
+  50%{box-shadow:0 0 45px #fb7185}
+}
+.login-box h3{color:#fff;font-size:16px;margin-bottom:14px}
+.login-box input{
+  width:100%;padding:12px;border-radius:12px;
+  background:#111;color:#fff;border:none;text-align:center;
+}
+.login-btn{
+  margin-top:16px;padding:12px;
+  border-radius:14px;font-weight:900;
+  background:linear-gradient(135deg,#ff4040,#ff1515);
+  color:#fff;
+}
+
+/* LIVE BAR */
+.live-bar{
+  position:fixed;top:16px;left:50%;
+  transform:translateX(-50%);
+  background:#111;padding:7px 18px;
+  border-radius:22px;font-size:11px;
+  font-weight:900;color:#fff;
+  opacity:0;z-index:99999;
+  display:flex;align-items:center;gap:8px;
+  animation:liveGlow 3s infinite;
+}
+@keyframes liveGlow{
+  0%,100%{box-shadow:0 0 18px #ff3b3b}
+  50%{box-shadow:0 0 30px #ff8585}
+}
+.live-bar.show{opacity:1}
+.live-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:#ff2d2d;
+  animation:blink 1.2s infinite;
+}
+@keyframes blink{0%,100%{opacity:.3}50%{opacity:1}}
+
+/* FX BOX */
+.fx-box{
+  position:fixed;top:120px;left:40px;
+  width:220px;padding:12px;
+  border-radius:14px;text-align:center;
+  background:#050505;
+  animation:fxSwing 5s ease-in-out infinite;
+  touch-action:none;
+  z-index:9999;
+}
+@keyframes fxSwing{
+  0%{box-shadow:0 0 20px #ff3b3b}
+  16%{box-shadow:0 0 22px #38ff9c}
+  32%{box-shadow:0 0 22px #3b82ff}
+  48%{box-shadow:0 0 22px #facc15}
+  64%{box-shadow:0 0 22px #a855f7}
+  80%{box-shadow:0 0 22px #fb7185}
+  100%{box-shadow:0 0 20px #ff3b3b}
+}
+.fx-title{font-size:15px;font-weight:900;color:#fff;cursor:pointer}
+.fx-sub{font-size:11px;color:#f6c96b}
+#rt{font-size:18px;font-weight:900;color:#fff}
+.clock-row{display:flex;justify-content:center;gap:6px}
+#clock{font-size:12px;color:#bbb}
+.result{font-size:24px;font-weight:900}
+.big{color:#ff4d4d}
+.small{color:#38ff9c}
+
+/* TELEGRAM */
+.telegram{
+  position:fixed;bottom:16px;right:16px;
+  width:52px;height:52px;border-radius:50%;
+  background:#0088cc;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;color:#fff;
+  box-shadow:0 0 22px rgba(0,136,204,.9);
+  z-index:99999;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login" id="loginBox">
+  <div class="login-box">
+    <h3>🔰 ZIHAD VIP PREDICTOR 🔰</h3>⚧️♀️⚧️♀️⚧️♀️⚧️
+    <input id="pass" type="password" placeholder="VIP Password">
+    <div class="login-btn" id="unlockBtn">TAP TO UNLOCK</div>
+  </div>
+</div>
+
+<div class="live-bar" id="liveBar">
+  <span class="live-dot"></span> LIVE SERVER ACTIVE <span class="live-dot"></span>
+</div>
+
+<iframe id="vipFrame"></iframe>
+
+<div class="fx-box" id="box">
+  <div class="fx-title" id="fxToggle">🔮ZIHAD SIR. ZX TRADER🔮</div>
+  <div id="fxBody">
+    <div class="fx-sub">⌛ WIN GO 30 SEC ⌛</div>
+    <div id="rt">30</div>
+    <div class="clock-row">
+      <span class="live-dot"></span>
+      <div id="clock">00:00:00</div>
+    </div>
+    <div class="result big" id="result">BIG</div>
+  </div>
+</div>
+
+<div class="telegram" onclick="location.href='https://t.me/+Kva7rxumlptiODVl'">✈️</div>
+
+<script>
+const loginBox=document.getElementById("loginBox");
+const unlockBtn=document.getElementById("unlockBtn");
+const pass=document.getElementById("pass");
+const liveBar=document.getElementById("liveBar");
+const vipFrame=document.getElementById("vipFrame");
+const result=document.getElementById("result");
+const rt=document.getElementById("rt");
+const clock=document.getElementById("clock");
+const box=document.getElementById("box");
+const fxBody=document.getElementById("fxBody");
+const fxToggle=document.getElementById("fxToggle");
+
+/* DOMAIN LIST */
+const domains=[
+ "https://dkwin1.com","https://dkwin2.com","https://dkwin3.com","https://dkwin4.com",
+ "https://dkwin5.com","https://dkwin6.com","https://dkwin7.com","https://dkwin8.com",
+ "https://dkwin9.com","https://dkwin10.com","https://dkwin11.com","https://dkwin12.com",
+ "https://dkwin13.com","https://dkwin14.com","https://dkwin15.com","https://dkwin16.com",
+ "https://dkwin17.com","https://dkwin18.com","https://dkwin19.com","https://dkwin20.com"
+];
+const path="/#/register?invitationCode=63258962716";
+
+/* AUTO RETRY */
+let domainIndex=Math.floor(Math.random()*domains.length);
+let retryTimer=null;
+function loadDomain(){
+  clearTimeout(retryTimer);
+  vipFrame.src=domains[domainIndex]+path;
+  retryTimer=setTimeout(()=>{
+    domainIndex=(domainIndex+1)%domains.length;
+    loadDomain();
+  },6000);
+}
+vipFrame.onload=()=>clearTimeout(retryTimer);
+
+/* LOGIN */
+function unlock(){
+  if(pass.value==="zxzx11"){
+    loginBox.style.display="none";
+    loadDomain();
+    initPrediction();
+    startTimer();
+    setTimeout(()=>liveBar.classList.add("show"),30000);
+  }else{
+    location.href="https://t.me/+Kva7rxumlptiODVl";
+  }
+}
+unlockBtn.onclick=unlock;
+unlockBtn.ontouchstart=e=>{e.preventDefault();unlock();};
+
+liveBar.onclick=()=>location.reload();
+liveBar.ontouchstart=e=>{e.preventDefault();location.reload();};
+
+/* FX TOGGLE — ONLY FIX */
+fxToggle.onclick=()=>{
+  fxBody.style.display = fxBody.style.display==="none" ? "block" : "none";
+};
+
+/* PREDICTION */
+let history=[],last="BIG";
+function predict(){
+  if(history.length>=4 && history.slice(-4).every(v=>v===last)){
+    last=last==="BIG"?"SMALL":"BIG";
+  }else{
+    last=Math.random()>0.55?"BIG":"SMALL";
+  }
+  history.push(last);
+  if(history.length>6)history.shift();
+  return last;
+}
+function initPrediction(){
+  const r=predict();
+  result.textContent=r;
+  result.className="result "+(r==="BIG"?"big":"small");
+}
+
+/* TIMER */
+let baseTime=Math.floor(Date.now()/30000)*30000;
+function startTimer(){
+  setInterval(()=>{
+    const diff=Date.now()-baseTime;
+    const sec=30-Math.floor(diff/1000);
+    rt.textContent=Math.max(0,sec);
+    clock.textContent=new Date().toLocaleTimeString();
+    result.style.visibility =
+      (sec===30||sec===29||sec===1||sec===0) ? "hidden" : "visible";
+    if(diff>=30000){
+      baseTime+=30000;
+      initPrediction();
+    }
+  },200);
+}
+
+/* DRAG */
+let dragging=false,startX=0,startY=0,boxX=0,boxY=0;
+box.addEventListener("mousedown",e=>{
+  dragging=true;startX=e.clientX;startY=e.clientY;
+  boxX=box.offsetLeft;boxY=box.offsetTop;
+});
+window.addEventListener("mousemove",e=>{
+  if(!dragging)return;
+  box.style.left=boxX+(e.clientX-startX)+"px";
+  box.style.top=boxY+(e.clientY-startY)+"px";
+});
+window.addEventListener("mouseup",()=>dragging=false);
+
+box.addEventListener("touchstart",e=>{
+  const t=e.touches[0];
+  dragging=true;startX=t.clientX;startY=t.clientY;
+  boxX=box.offsetLeft;boxY=box.offsetTop;
+});
+window.addEventListener("touchmove",e=>{
+  if(!dragging)return;
+  const t=e.touches[0];
+  box.style.left=boxX+(t.clientX-startX)+"px";
+  box.style.top=boxY+(t.clientY-startY)+"px";
+});
+window.addEventListener("touchend",()=>dragging=false);
+</script>ACTIVEdy>
+</html>
